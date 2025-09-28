@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Going to Quiz – Grade 6</title>
+<style>
+  body { font-family: Arial, sans-serif; background:#f9fafb; margin:0; padding:20px; }
+  h1 { text-align:center; color:#2563eb; }
+  .question { background:#fff; border:1px solid #ddd; border-radius:8px; padding:15px; margin:15px 0; }
+  .options { margin-top:10px; }
+  .options label { display:block; margin:5px 0; cursor:pointer; }
+  button { margin:10px 5px; padding:10px 15px; border:none; border-radius:6px; cursor:pointer; }
+  #submitBtn { background:#2563eb; color:#fff; }
+  #resetBtn { background:#6b7280; color:#fff; }
+  .results { background:#eef2ff; border:1px solid #c7d2fe; padding:15px; border-radius:8px; margin-top:20px; }
+  .correct { border-left:4px solid green; padding-left:8px; margin:6px 0; }
+  .incorrect { border-left:4px solid red; padding-left:8px; margin:6px 0; }
+</style>
+</head>
+<body>
+<h1>Future Plans with "Going to"</h1>
+<div id="quiz"></div>
+<button id="submitBtn">Submit Answers</button>
+<button id="resetBtn">Reset</button>
+<div id="results" class="results" hidden></div>
+
+<script>
+const questions = [
+  // --- True/False (5) ---
+  {type:"tf", text:"'I going to play football' is correct.", options:["True","False"], answer:"False", explain:"Incorrect. It should be 'I am going to play football.'"},
+  {type:"tf", text:"'She is going to sings' is correct.", options:["True","False"], answer:"False", explain:"After 'going to' we use the base verb: 'sing'."},
+  {type:"tf", text:"'They are going to visit the museum tomorrow.' is correct.", options:["True","False"], answer:"True", explain:"Correct structure: They are going to + base verb."},
+  {type:"tf", text:"'We going to eat pizza tonight.' is correct.", options:["True","False"], answer:"False", explain:"It should be 'We are going to eat pizza tonight.'"},
+  {type:"tf", text:"'He is not going to play today.' is correct.", options:["True","False"], answer:"True", explain:"Correct negative form: is not going to + verb."},
+
+  // --- Multiple Choice (10) ---
+  {type:"mc", text:"Choose the correct sentence:", options:["I going to play football.","I am going to play football.","I am going play football.","I am play going to football."], answer:"I am going to play football.", explain:"Correct form: subject + am/is/are + going to + base verb."},
+  {type:"mc", text:"Choose the correct sentence:", options:["She going to read a book.","She is read going to a book.","She going read to a book.","She is going to read a book."], answer:"She is going to read a book.", explain:"Use 'is' and the base verb 'read'."},
+  {type:"mc", text:"Choose the correct sentence:", options:["They are going play basketball.","They are play going to basketball.","They going to are play basketball.","They are going to play basketball."], answer:"They are going to play basketball.", explain:"Correct structure with 'are'."},
+  {type:"mc", text:"Choose the correct sentence:", options:["We are going to eat lunch.","We are eat going lunch.","We are going eat lunch.","We going to are eat lunch."], answer:"We are going to eat lunch.", explain:"Correct structure with 'are'."},
+  {type:"mc", text:"Choose the correct sentence:", options:["He is going to fix the bike.","He going to fix the bike.","He is fix going to the bike.","He is going to fixing the bike."], answer:"He is going to fix the bike.", explain:"After 'going to' use base verb 'fix'."},
+  {type:"mc", text:"Fill the blank: 'They ___ going to start a band.'", options:["is","are","am"], answer:"are", explain:"Plural subject → 'They are going to…'"},
+  {type:"mc", text:"Which is correct?", options:["She is going to sings.","She is going to sing.","She going sing.","She going to sings."], answer:"She is going to sing.", explain:"Use base verb 'sing'."},
+  {type:"mc", text:"Which is correct?", options:["We are going to swimming.","We are going to swim.","We going to swim.","We going swim."], answer:"We are going to swim.", explain:"Use base verb 'swim'."},
+  {type:"mc", text:"Which is correct?", options:["I am going to study English.","I going to study English.","I am going study English.","I am study going to English."], answer:"I am going to study English.", explain:"Correct form with 'am'."},
+  {type:"mc", text:"Which is correct?", options:["They are going to watch TV.","They going to watch TV.","They are watch going to TV.","They going watch TV."], answer:"They are going to watch TV.", explain:"Correct structure with 'are'."},
+
+  // --- Dialogue Continuation (5) ---
+  {type:"mc", text:"A: What are you going to do after school?\nB: ___", options:["I going to play.","I'm going to play.","I am going play."], answer:"I'm going to play.", explain:"Correct contraction: I'm going to + base verb."},
+  {type:"mc", text:"A: Is she going to help us?\nB: ___", options:["Yes, she is.","Yes, she does.","Yes, she going to."], answer:"Yes, she is.", explain:"Short answer uses auxiliary 'is'."},
+  {type:"mc", text:"A: What is he going to do?\nB: ___", options:["He is going to fix the bike.","He going to fix the bike.","He is going to fixing the bike."], answer:"He is going to fix the bike.", explain:"Correct: is + going to + base verb."},
+  {type:"mc", text:"A: Are they going to play football?\nB: ___", options:["Yes, they are.","Yes, they going.","Yes, they does."], answer:"Yes, they are.", explain:"Short answer uses 'are'."},
+  {type:"mc", text:"A: What are we going to do now?\nB: ___", options:["We are going to eat lunch.","We going to eat lunch.","We are going eat lunch."], answer:"We are going to eat lunch.", explain:"Correct structure with 'are'."}
+];
+
+const quizDiv = document.getElementById("quiz");
+const resultsDiv = document.getElementById("results");
+
+function renderQuiz() {
+  quizDiv.innerHTML = "";
+  questions.forEach((q,i)=>{
+    const div = document.createElement("div");
+    div.className="question";
+    div.innerHTML=`<strong>Q${i+1}.</strong> ${q.text}`;
+    const opts=document.createElement("div");
+    opts.className="options";
+    q.options.forEach(opt=>{
+      const id=`q${i}_${opt}`;
+      opts.innerHTML+=`<label><input type="radio" name="q${i}" value="${opt}"> ${opt}</label>`;
+    });
+    div.appendChild(opts);
+    quizDiv.appendChild(div);
+  });
+}
+renderQuiz();
+
+document.getElementById("submitBtn").onclick=()=>{
+  let score=0;
+  let output="";
+  questions.forEach((q,i)=>{
+    const chosen=document.querySelector(`input[name="q${i}"]:checked`);
+    const ans=chosen?chosen.value:"(no answer)";
+    if(ans===q.answer){ score++; output+=`<div class="correct">Q${i+1}: Correct ✅ (${q.answer})</div>`; }
+    else { output+=`<div class="incorrect">Q${i+1}: Your answer: ${ans}. Correct: ${q.answer}. <br>Why: ${q.explain}</div>`; }
+  });
+  resultsDiv.hidden=false;
+  resultsDiv.innerHTML=`<h2>Results</h2><p>Score: ${score} / ${questions.length}</p>${output}`;
+};
+
+document.getElementById("resetBtn").onclick=()=>{
+  renderQuiz();
+  resultsDiv.hidden=true;
+};
+</script>
+</body>
+</html>
